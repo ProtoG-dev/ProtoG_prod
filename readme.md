@@ -128,9 +128,18 @@ protog-python/
 
 1. Создайте файл `.env` в папке `backend/` с настройками:
    ```
-   JWT_SECRET=ваш_секретный_ключ
-   DATABASE_URL=путь_к_базе_данных
-   YOOKASSA_SECRET_KEY=ключ_yookassa
+   PORT=5000 -- не трогайте во избежания ошибок
+   JWT_SECRET=secret
+
+   NODE_ENV=development
+
+
+   YOOKASSA_SHOP_ID=key
+   YOOKASSA_SECRET_KEY=key
+
+   TEACHERS=usernames
+
+   ADMINS=usernames
    ```
 
 2. Инициализируйте базу данных:
