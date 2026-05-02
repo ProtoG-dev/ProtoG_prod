@@ -6,6 +6,12 @@
   <title>Просмотр урока — ProtoG</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script>
+    const CONFIG = {
+        frontendUrl: import.meta.env?.VITE_FRONTEND_URL || 'http://localhost:3000',
+        apiUrl: import.meta.env?.VITE_API_URL || 'http://localhost:5000'
+    };
+    </script>
 </head>
 <body style="background:#0f172a; color:#e2e8f0; margin:0; font-family:system-ui;">
   <div style="min-height:100vh; display:flex; flex-direction:column;">

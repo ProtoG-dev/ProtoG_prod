@@ -7,6 +7,36 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+<script>
+  const CONFIG = {
+        frontendUrl: import.meta.env?.VITE_FRONTEND_URL || 'http://localhost:3000',
+        apiUrl: import.meta.env?.VITE_API_URL || 'http://localhost:5000'
+    };
+</script>
+<style>
+    /* Дополнительные стили для мобильной адаптации */
+    @media (max-width: 768px) {
+      .balance-card {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+      }
+      
+      #deposit-btn {
+        padding: 14px 20px;
+        font-size: 1rem;
+      }
+
+      /* Компактный режим для кнопки "Пополнить" */
+      #deposit-btn span {
+        display: none;
+      }
+
+      #deposit-btn i {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
 <body>
   <header>
     <div class="container">
@@ -15,7 +45,6 @@
       </div>
       <nav id="main-nav">
         <a href="#" id="nav-home">Главная</a>
-        <a href="#courses" id="nav-courses">Курсы</a>
         <button id="nav-dashboard" class="nav-btn hidden">Личный кабинет</button>
         <button id="login-btn" class="nav-btn">Войти</button>
       </nav>
@@ -53,14 +82,15 @@
           <p id="welcome-text">Добро пожаловать!</p>
         </div>
 
-        <!-- Блок баланса -->
+      <!-- Блок баланса -->
         <div class="balance-card">
           <div class="balance-info">
             <span class="balance-label">Баланс</span>
             <div class="balance-amount" id="user-balance">0 ₽</div>
           </div>
           <button id="deposit-btn" class="btn-primary">
-            <i class="fas fa-plus"></i> Пополнить
+            <i class="fas fa-plus"></i>
+            <span>Пополнить</span>
           </button>
         </div>
       
@@ -133,23 +163,21 @@
     <h2>Пополнение баланса</h2>
     <p class="modal-subtitle">Введите сумму пополнения (минимум 10 ₽)</p>
     
-    <div class="deposit-form">
-      <div class="amount-input-group">
-        <span class="currency">₽</span>
-        <input type="number" id="deposit-amount" placeholder="1000" min="10" step="10">
-      </div>
-      
-      <div class="quick-amounts">
-        <button class="quick-btn" data-amount="100">100 ₽</button>
-        <button class="quick-btn" data-amount="500">500 ₽</button>
-        <button class="quick-btn" data-amount="1000">1000 ₽</button>
-        <button class="quick-btn" data-amount="3000">3000 ₽</button>
-      </div>
-
-      <button id="create-deposit-btn" class="btn-primary full-width">
-        Перейти к оплате
-      </button>
+    <div class="amount-input-group">
+      <span class="currency">₽</span>
+      <input type="number" id="deposit-amount" placeholder="1000" min="10" value="1000">
     </div>
+    
+    <div class="quick-amounts">
+      <button class="quick-btn" data-amount="100">100 ₽</button>
+      <button class="quick-btn" data-amount="500">500 ₽</button>
+      <button class="quick-btn active" data-amount="1000">1000 ₽</button>
+      <button class="quick-btn" data-amount="3000">3000 ₽</button>
+    </div>
+
+    <button id="create-deposit-btn" class="btn-primary">
+      Перейти к оплате
+    </button>
   </div>
 </div>
 
