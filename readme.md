@@ -7,9 +7,29 @@
 ### Требования
 - **Node.js** (версия 16+)
 - **Python** (версия 3.8+)
-- **npm** или **yarn**
+- **npm**
 
 ### Установка зависимостей
+
+## 1. Установка Node.js зависимостей
+
+```bash
+npm install
+```
+
+## 2. Установка зависимостей бэкенда (Node.js)
+
+```bash
+cd backend && npm install
+cd ..
+```
+
+## 3. Установка Python зависимостей (важно!)
+```bash
+cd backend
+pip install flask flask-cors python-dotenv PyJWT
+cd ..
+```
 
 ```bash
 # Установка зависимостей корневого проекта
@@ -24,7 +44,7 @@ cd ../frontend && npm install
 
 ## 🏃‍♂️ Запуск приложения
 
-### Вариант 1: Запуск отдельных компонентов
+### Запуск отдельных компонентов
 
 ```bash
 # Запуск фронтенда (порт 3000)
@@ -37,12 +57,6 @@ npm run server
 python backend/app.py
 ```
 
-### Вариант 2: Запуск всего приложения одновременно
-
-```bash
-# Запуск фронтенда + бэкенда API одновременно
-npm run dev
-```
 
 ## 📁 Структура проекта
 
@@ -114,9 +128,18 @@ protog-python/
 
 1. Создайте файл `.env` в папке `backend/` с настройками:
    ```
-   JWT_SECRET=ваш_секретный_ключ
-   DATABASE_URL=путь_к_базе_данных
-   YOOKASSA_SECRET_KEY=ключ_yookassa
+   PORT=5000 -- не трогайте во избежания ошибок
+   JWT_SECRET=secret
+
+   NODE_ENV=development
+
+
+   YOOKASSA_SHOP_ID=key
+   YOOKASSA_SECRET_KEY=key
+
+   TEACHERS=usernames
+
+   ADMINS=usernames
    ```
 
 2. Инициализируйте базу данных:
