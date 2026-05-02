@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Занятие — ProtoG</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      margin:0; padding:0; background:#0a0a0a; color:white; 
+      font-family: system-ui, sans-serif; overflow:hidden; height: 100vh;
+    }
+    .header {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #1e2937; padding: 12px 24px; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    #video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 12px;
+      height: 100vh;
+      padding: 75px 15px 110px 15px;
+    }
+    .video-container {
+      position: relative;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .video-label {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.75);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+    }
+    .teacher-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #eab308;
+      color: black;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15,23,42,0.95);
+      padding: 12px 25px;
+      border-radius: 50px;
+      display: flex;
+      gap: 15px;
+      z-index: 200;
+    }
+    .btn-control {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      background: #334155;
+      color: white;
+    }
+    .btn-end { background: #ef4444; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h2 id="room-title">Занятие #<span id="event-id"></span></h2>
+    <div id="role-badge" style="padding:8px 20px; border-radius:30px; font-weight:700;"></div>
+  </div>
+
+  <div id="video-grid"></div>
+
+  <div class="controls">
+    <button id="mic-btn" class="btn-control" title="Микрофон"><i class="fas fa-microphone"></i></button>
+    <button id="cam-btn" class="btn-control" title="Камера"><i class="fas fa-video"></i></button>
+    <button id="screen-btn" class="btn-control" title="Экран"><i class="fas fa-desktop"></i></button>
+    <button id="end-btn" class="btn-control btn-end" title="Завершить"><i class="fas fa-phone-slash"></i></button>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const eventId = params.get('eventId');
+    const roomId = `room_${eventId}`;
+
+    let currentUser = null;
+    let isTeacher = false;
+    let myStream = null;
+
+    async function init() {
+      await loadUser();
+      await startCall();
+    }
+
+    async function loadUser() {
+      try {
+        const res = await fetch('/api/users/me', {
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        });
+        currentUser = await res.json();
+
+        isTeacher = currentUser.role === 'teacher' || currentUser.is_teacher === 1 || 
+                   currentUser.name?.toLowerCase().includes('admin');
+
+        document.getElementById('event-id').textContent = eventId;
+        const badge = document.getElementById('role-badge');
+        badge.textContent = isTeacher ? '🧑‍🏫 ПРЕПОДАВАТЕЛЬ' : '👨‍🎓 СТУДЕНТ';
+        badge.style.background = isTeacher ? '#eab308' : '#22c55e';
+        badge.style.color = isTeacher ? '#000' : '#fff';
+      } catch(e) { console.error(e); }
+    }
+
+    async function startCall() {
+      const socket = io('http://localhost:5000');
+      const peer = new Peer(currentUser.id || `user_${Date.now()}`, {
+        host: 'localhost', port: 5000, path: '/peerjs'
+      });
+
+      try {
+        myStream = await navigator.mediaDevices.getUserMedia({ 
+          video: false,
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        addVideoToGrid(myStream, "Вы", isTeacher);
+      } catch (e) {
+        console.error("Audio error", e);
+      }
+
+      socket.emit('join-room', roomId, currentUser.id, isTeacher ? 'teacher' : 'student');
+
+      peer.on('call', call => {
+        call.answer(myStream);
+        call.on('stream', stream => addVideoToGrid(stream, "Участник"));
+      });
+    }
+
+    function addVideoToGrid(stream, label, teacher = false) {
+      const container = document.createElement('div');
+      container.className = 'video-container';
+
+      const video = document.createElement('video');
+      video.srcObject = stream;
+      video.autoplay = true;
+      video.playsInline = true;
+      if (label === "Вы") video.muted = true;
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'video-label';
+      labelEl.textContent = label;
+
+      container.append(video, labelEl);
+      if (teacher) {
+        const b = document.createElement('div');
+        b.className = 'teacher-badge';
+        b.textContent = 'ПРЕПОДАВАТЕЛЬ';
+        container.appendChild(b);
+      }
+
+      document.getElementById('video-grid').appendChild(container);
+    }
+
+    // Controls
+    document.getElementById('mic-btn').onclick = () => myStream && (myStream.getAudioTracks()[0].enabled = !myStream.getAudioTracks()[0].enabled);
+    document.getElementById('end-btn').onclick = () => confirm('Завершить?') && window.close();
+
+    window.onload = init;
+  </script>
+</body>
+</html>
