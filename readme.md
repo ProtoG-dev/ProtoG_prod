@@ -11,20 +11,20 @@
 
 ### Установка зависимостей
 
-# 1. Установка Node.js зависимостей
+## 1. Установка Node.js зависимостей
 
 ```bash
 npm install
 ```
 
-# 2. Установка зависимостей бэкенда (Node.js)
+## 2. Установка зависимостей бэкенда (Node.js)
 
 ```bash
 cd backend && npm install
 cd ..
 ```
 
-# 3. Установка Python зависимостей (важно!)
+## 3. Установка Python зависимостей (важно!)
 ```bash
 cd backend
 pip install flask flask-cors python-dotenv PyJWT
